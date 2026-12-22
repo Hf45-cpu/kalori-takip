@@ -69,6 +69,10 @@ Veri şemasını değiştireceksen `VERSION` değerini artır ve `MIGRATIONS` i�
 python3 -m http.server 8000
 ```
 
+## Yazı tipi
+
+Manrope yazı tipi `index.html` içine gömülüdür, internetten yüklenmez. Lisansı [SIL Open Font License 1.1](https://openfontlicense.org), telif hakkı The Manrope Project Authors.
+
 ## Sağlık notu
 
 Bu uygulama tıbbi tavsiye vermez. Kronik hastalığın veya ilaç kullanımın varsa diyet değişikliğinden önce doktoruna danış.
