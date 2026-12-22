@@ -1,6 +1,6 @@
 # Kalori Takip
 
-Kalori, protein, karbonhidrat, yağ, lif, kilo ve vücut ölçüsü takibi. 830 hazır yiyecek içerir. Hesap, sunucu, API anahtarı veya yapay zeka yok. Her şey elle girilir, internetsiz çalışır.
+Kalori, protein, karbonhidrat, yağ, lif, kilo, vücut ölçüsü, adım, aktivite ve uyku takibi. 830 hazır yiyecek içerir. Hesap, sunucu, API anahtarı veya yapay zeka yok. Her şey elle girilir, internetsiz çalışır.
 
 **Verilerin yalnızca bu cihazda saklanır.** Uygulama hiçbir yere veri göndermez, sayfadaki güvenlik kuralı (CSP) başka adreslere bağlanmayı da engeller.
 
@@ -112,8 +112,18 @@ Bu uygulama tıbbi tavsiye vermez. Kronik hastalığın veya ilaç kullanımın 
 - Günün hedeflerinde kalori, hedefin %85'i ile %105'i arasında tutmuş sayılır. Hedefi veya kaydı olmayan başlık listeye girmez.
 - Hedef kiloya tahmini tarih, bugünkü hızın aynen süreceğini varsayar.
 - Yemek arası sayacı varsayılan olarak kapalıdır, 18 yaş altında gösterilmez.
-- Egzersiz kalorisi ayrıca eklenmez, çünkü aktivite düzeyi zaten harcamanın içindedir.
 - "Tarif olarak kaydet", öğündeki kalemleri porsiyon sayısına bölerek tek yiyecek yapar.
+
+**Hareket ve uyku**
+- 73 hazır aktivitenin yoğunluk (MET) değerleri [2024 Adult Compendium of Physical Activities](https://pacompendium.com) tablosundan alındı. Tablo doğrudan değil, GitHub'daki bir kopyasından (tonningp/met_calc) okundu.
+- Yakılan kalori = (MET − 1) × kilo × saat. Dinlenirken zaten yakılacak kısım düşülür.
+- Adımda km = adım × boy × 0,414. Yürüyüş km başına kilo başına 0,52 kcal sayılır (3,5 MET, 4,8 km/sa).
+- Yürüyüş ve koşu hem adımda hem aktivitede kayıtlıysa ikisinden büyük olanı sayılır.
+- Aktivite düzeyi günlük hareketin bir kısmını zaten içerir (BMR × (çarpan − 1,2)). Yalnızca bunu aşan kısım günün harcamasına ve açığına eklenir.
+- Fazladan yakılan kalori, "Fazla yaktığımı yeme hakkıma ekle" açılmadıkça günlük kalori hedefini değiştirmez.
+- Uyku kalkılan güne yazılır. Uykuda yakılan kalori (BMR × saat / 24) bilgi içindir, harcamanın içinde olduğu için eklenmez.
+- Uyku hedefi 7 saattir ve değiştirilebilir, 18 yaş altında en az 8 saat alınır.
+- Adım telefondan otomatik alınamaz, web uygulamaları sağlık verisine erişemez.
 
 **Yiyecek verisi**
 - Hazır liste 830 yiyecek içerir. İlk sürümdeki 107 yiyeceğin kalori ve makro değerleri aynen durur, bunlar elle yazılmış tipik değerlerdir.
