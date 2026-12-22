@@ -1,6 +1,6 @@
 # Kalori Takip
 
-Kalori, protein ve kilo takibi. Hesap, sunucu, API anahtarı veya yapay zeka yok. Her şey elle girilir, internetsiz çalışır.
+Kalori, protein, karbonhidrat, yağ, lif, kilo ve vücut ölçüsü takibi. 830 hazır yiyecek içerir. Hesap, sunucu, API anahtarı veya yapay zeka yok. Her şey elle girilir, internetsiz çalışır.
 
 **Verilerin yalnızca bu cihazda saklanır.** Uygulama hiçbir yere veri göndermez, sayfadaki güvenlik kuralı (CSP) başka adreslere bağlanmayı da engeller.
 
@@ -46,11 +46,11 @@ Depo herkese açıktır ama içinde yalnızca uygulama kodu bulunur. Girdiğin v
 
 ## Hazır yiyecekleri düzeltme
 
-Tek tek düzeltmek için uygulamadaki **Yiyecek listem** ekranını kullan. Toplu düzeltmek için `index.html` içinde `TOHUM_YIYECEKLER` dizisini bul:
+Tek tek düzeltmek için uygulamadaki **Yiyecek listem** ekranını kullan. Toplu düzeltmek için `index.html` içinde `const TOHUM` bölümünü bul. Satırlar kategorilere ayrılmıştır, lif bilinmiyorsa `null` yazılır:
 
 ```js
-['ekmek','Beyaz ekmek',265,9,49,3.2,{dilim:30}],
-// kimlik, ad, 100 g için kcal, protein, karbonhidrat, yağ, {birim: gram}
+['ekmek','Beyaz ekmek',265,9,49,3.2,{dilim:30},2.7],
+// kimlik, ad, 100 g için kcal, protein, karbonhidrat, yağ, {birim: gram}, lif, 'arama eş adları' (isteğe bağlı)
 ```
 
 Kimliği değiştirme. Uygulama içinde düzenlediğin yiyecekler korunur, dokunmadıkların yeni değeri alır. Geçmiş öğünler değişmez.
@@ -99,6 +99,20 @@ Bu uygulama tıbbi tavsiye vermez. Kronik hastalığın veya ilaç kullanımın 
 - Öğünler ve kilolar iki ayrı CSV dosyasıdır. Ayraç, Türkçe Excel'e uygun olarak noktalı virgüldür.
 - Kayıtlı veri bozulursa üzerine yazılmaz. Uygulama uyarır ve ham verinin indirilmesini sağlar.
 
+**İsteğe bağlı ölçüler ve hedefler**
+- Yağ oranı, bel, boyun, kalça, göğüs, kol ve bacak ölçüleri zorunlu değildir. Girilmeyen ölçü gösterilmez ve hesaba katılmaz.
+- Yağ oranı girilirse bazal metabolizma Katch-McArdle (370 + 21,6 × yağsız kütle), girilmezse Mifflin-St Jeor formülüyle hesaplanır. 90 günden eski yağ oranı hesaba katılmaz. Vücut ekranından kapatılabilir.
+- Mezura tahmini ABD Donanması formülünü kullanır (erkekte bel, boyun, boy; kadında ayrıca kalça). Yanılma payı yaklaşık 3-4 puandır. Sen onaylamadan kaydedilmez ve hesaba girmez.
+- Karbonhidrat, yağ ve lif hedefi boşsa yalnızca alınan miktar gösterilir. "Bana öner": yağ için 0,8 g/kg ile enerjinin %25'inden büyük olanı, lif için 1000 kcal başına 14 g, karbonhidrat için kalan enerji.
+- Lif değeri bilinmeyen kalemler lif toplamına katılmaz, kaç kalem olduğu ekranda yazar.
+- Günün hedeflerinde kalori, hedefin %85'i ile %105'i arasında tutmuş sayılır. Hedefi veya kaydı olmayan başlık listeye girmez.
+- Hedef kiloya tahmini tarih, bugünkü hızın aynen süreceğini varsayar.
+- Yemek arası sayacı varsayılan olarak kapalıdır, 18 yaş altında gösterilmez.
+- Egzersiz kalorisi ayrıca eklenmez, çünkü aktivite düzeyi zaten harcamanın içindedir.
+- "Tarif olarak kaydet", öğündeki kalemleri porsiyon sayısına bölerek tek yiyecek yapar.
+
 **Yiyecek verisi**
-- Hazır liste 107 yiyecek içerir. Değerler USDA ve TürKomp düzeyindeki tipik değerlere göre elle yazıldı, veritabanından satır satır doğrulanmadı. Ev yemekleri tarif ve yağ miktarına göre belirgin değişir.
+- Hazır liste 830 yiyecek içerir. İlk sürümdeki 107 yiyeceğin kalori ve makro değerleri aynen durur, bunlar elle yazılmış tipik değerlerdir.
+- Eklenen 723 yiyeceğin 299'u USDA SR28 veritabanından alındı, 291'i yazdığım tariflerin malzemelerinden hesaplandı, 133'ü tipik değerlere göre tahmin edildi. USDA'da birebir karşılığı olmayan bazı ürünlerde en yakın gıda kullanıldı (örneğin dut pekmezi için melas).
+- Ev ve lokanta yemekleri tarife ve yağ miktarına göre belirgin değişir. Paketli üründe etiketi kullan.
 - İçeceklerde 100 ml yaklaşık 100 g sayıldı.
