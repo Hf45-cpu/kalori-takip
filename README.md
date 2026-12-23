@@ -125,6 +125,15 @@ Bu uygulama tıbbi tavsiye vermez. Kronik hastalığın veya ilaç kullanımın 
 - Uyku hedefi 7 saattir ve değiştirilebilir, 18 yaş altında en az 8 saat alınır.
 - Adım telefondan otomatik alınamaz, web uygulamaları sağlık verisine erişemez.
 
+**Dijital İkiz**
+- Günlük harcama iki tahminin birleşimidir: formül (±%12 belirsizlik) ve son 6 haftanın kayıtlarından ölçülen harcama (ortalama alınan − kilo eğimi × 7700). Hangisi daha kesinse ağırlığı o kadar fazladır.
+- Ölçüm için en az 10 güne yayılan 4 tartı, en az 7 tam öğün günü ve günlerin yarısının kaydı gerekir. Harcamanın yarısından az yazılan günler yarım sayılır, katılmaz.
+- Kilo değiştikçe harcama kg başına günde 24 kcal değişir varsayılır, bu yüzden kilo değişimi zamanla yavaşlar (genel yaklaşım: [Hall ve ark. 2011](https://pubmed.ncbi.nlm.nih.gov/21872751/)). 24 değeri bir varsayımdır.
+- Aralıklar %80 olasılık içindir. 300 sanal kişiyle denemede 6 haftalık kayıttan 3 ay sonrası ortalama 1,6 kg hatayla tahmin edildi (yalnız formülle 2,8 kg). Gerçek kişilerle sınanmadı.
+- 18 yaş altında kapalıdır. Tahmin VKİ 18,5 altına inmez, kalori kaydırıcısı alt sınırın (kadın 1300, erkek 1500) altını göstermez.
+- Beden çizimi semboliktir, bugüne göre fark 2,2 kat büyütülür.
+- Alışkanlıklar iki grupta en az 5'er gün, en az 100 kcal ve belirgin fark varsa gösterilir. Neden-sonuç iddiası değildir.
+
 **Fotoğrafla bul**
 - Tanıma telefonun içinde yapılır (SigLIP 2 modeli, ONNX Runtime Web). Hesap, anahtar, ücret yoktur, fotoğraf cihazdan çıkmaz ve saklanmaz.
 - İlk kullanımda yaklaşık 80 MB indirilir. Kullanılmazsa hiçbir şey inmez.
