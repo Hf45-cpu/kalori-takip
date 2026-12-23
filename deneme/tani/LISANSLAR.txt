@@ -1,0 +1,8 @@
+model.onnx: SigLIP 2 base patch16 224 görüntü modeli (Google), Apache License 2.0
+  https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX (vision_model_q4.onnx)
+ort.mjs, ort.wasm: ONNX Runtime Web 1.31.1 (Microsoft), MIT License
+  https://github.com/microsoft/onnxruntime
+yemekler.json: Türk yemekleri için TurkishFoods-25 veri kümesinden (Apache License 2.0) örnekler kullanıldı
+  https://huggingface.co/datasets/yunusserhat/TurkishFoods-25
+Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0
+MIT: https://opensource.org/license/mit
