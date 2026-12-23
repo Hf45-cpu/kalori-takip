@@ -229,6 +229,8 @@ dialog progress{width:100%;height:14px;accent-color:var(--accent)}
 .ikizP .big{font-size:3.5rem;line-height:1.05;font-weight:750;letter-spacing:-.06em}
 .ikizP .big span{font-size:1.375rem;font-weight:600;letter-spacing:-.02em;color:#d8c5f5}
 .ikizAlt{color:#dfeee4;font-size:1.0625rem;font-weight:500;text-wrap:balance}
+.ikizYaz .sub{margin-top:6px}
+.note .facts{margin:0}
 .ikizP .sub{color:#b9c9c0;font-size:.8125rem;text-align:center}
 .ikizKis{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:18px;background:rgba(255,255,255,.09)}
 .ikizKis button{min-height:44px;padding:0;border:0;border-radius:14px;background:none;color:#e4daf3;font-size:.9375rem}
@@ -1396,11 +1398,17 @@ function moveOf(d){
   const normal=r.tdee?r.bmr*(ACT[state.settings.activity][1]-1.2):null;
   return {step,total,normal,extra:normal==null?0:Math.max(0,total-normal),any:x.steps>0||acts.length>0,acts,kg};
 }
-/* Günün kalori hedefi. Ayar açıksa fazladan yakılan eklenir. */
-const goalAt=d=>{const st=state.settings;return st.kcalTarget?st.kcalTarget+(st.addBurn?Math.round(moveOf(d).extra):0):null};
+/* Yakılanı yeme hakkına ekleme (addBurn): hareket, aktivite düzeyinden değil kayıtlardan sayılır.
+   Hedefin içindeki hareket payı çıkarılıp temel bulunur, kaydedilen hareketin tamamı üstüne eklenir. Böylece hiçbir şey iki kez sayılmaz.
+   Hareket kaydı olmayan geçmiş günlerde bilgi yoktur, sabit hedef geçerlidir. */
+const burnOn=(d,m)=>{const st=state.settings;return !!(st.addBurn&&st.kcalTarget&&m.normal!=null&&(m.any||d===today()))};
+const baseGoal=m=>{const st=state.settings;return Math.round(Math.min(st.kcalTarget,Math.max(calcFloor(st.sex),st.kcalTarget-m.normal)))};
+const goalAt=d=>{const st=state.settings;if(!st.kcalTarget)return null;const m=moveOf(d);return burnOn(d,m)?baseGoal(m)+Math.round(m.total):st.kcalTarget};
+/* Günün toplam harcaması, hedefle aynı yöntemle. */
+const spentAt=d=>{const r=recAt(d);if(!r.tdee)return null;const m=moveOf(d);return burnOn(d,m)?r.bmr*1.2+m.total:r.tdee+m.extra};
 const sleepGoal=()=>{const s=state.settings;return (s.age&&s.age<18?Math.max(8,s.sleepTarget):s.sleepTarget)*60};
 const sleepMin=(bed,wake)=>(toMin(wake)-toMin(bed)+1440)%1440;
-function deficitOf(d){const t=dayTotals(d),r=recAt(d);return t&&r.tdee?r.tdee+moveOf(d).extra-t.kcal:null}
+function deficitOf(d){const t=dayTotals(d),s=spentAt(d);return t&&s!=null?s-t.kcal:null}
 function streak(){
   const set=new Set(state.meals.map(m=>m.date));let d=today(),n=0;
   if(!set.has(d))d=addDays(d,-1);
@@ -1768,10 +1776,12 @@ function moveCard(d){
     m.acts.length>0&&h('ul',{class:'list'},m.acts.map(a=>h('li',{class:'row between',css:{padding:'4px 0','flex-wrap':'nowrap'}},h('div',{class:'grow'},h('p',null,a.name),h('p',{class:'small muted num'},[a.min&&sure(a.min),(a.kcal!=null||m.kg)&&'≈ '+fmt(actKcal(a,m.kg))+' kcal'].filter(Boolean).join(' · '))),btn('Sil',()=>sil(a),'ghost danger',{'aria-label':a.name+' sil'})))),
     m.step>0&&m.acts.some(a=>a.step)&&h('p',{class:'small muted'},'Yürüyüş ve koşu adımlarında da olduğu için toplama bir kez katıldı.'),
     btn('Aktivite ekle',()=>actDialog(d),null,{id:'act-add'}),
-    m.any&&(!m.kg?h('p',{class:'small muted'},'Yakılan kaloriyi görmek için Vücut bölümünden kilonu gir.')
-      :m.normal==null?h('p',{class:'small muted'},'Bunun günlük harcamana etkisi için Ayarlar bölümündeki profilini tamamla.')
-      :h('p',{class:'small muted'},m.extra>=1?'Aktivite düzeyin günde '+fmt(m.normal)+' kcal hareketi zaten içeriyor. Bunu aşan '+fmt(m.extra)+' kcal bugünkü harcamana eklendi.':'Aktivite düzeyin günde '+fmt(m.normal)+' kcal hareketi zaten içeriyor. Bu sınırı aşınca fazlası harcamana eklenir.')),
-    m.any&&m.normal!=null&&st.kcalTarget&&h('label',{class:'chk'},h('input',{type:'checkbox',id:'mv-use',checked:st.addBurn,onchange:e=>{st.addBurn=e.target.checked;commit()}}),'Fazla yaktığımı yeme hakkıma ekle'));
+    m.any&&!m.kg&&h('p',{class:'small muted'},'Yakılan kaloriyi görmek için Vücut bölümünden kilonu gir.'),
+    m.kg&&m.normal==null&&h('p',{class:'small muted'},'Hareketinin hedefe etkisi için Ayarlar bölümündeki profilini tamamla.'),
+    m.normal!=null&&!st.kcalTarget&&h('p',{class:'small muted'},'Yaktığını yeme hakkına ekleyebilmek için Ayarlar bölümünden kalori hedefi belirle.'),
+    m.normal!=null&&st.kcalTarget&&[h('label',{class:'chk'},h('input',{type:'checkbox',id:'mv-use',checked:st.addBurn,onchange:e=>{st.addBurn=e.target.checked;commit();toast('Yeme hakkın: '+fmt(goalAt(d))+' kcal.')}}),'Yaktığımı yeme hakkıma ekle'),
+      st.addBurn?(burnOn(d,m)?h('div',{class:'note good',id:'mv-hesap'},facts([['Hareketsiz günün hakkı',fmt(baseGoal(m))+' kcal'],[d===today()?'Bugünkü hareketin':'O günkü hareketin','+'+fmt(Math.round(m.total))+' kcal'],['Yeme hakkın',fmt(goalAt(d))+' kcal']]),h('p',{class:'small muted'},'Sabit hedefin ('+fmt(st.kcalTarget)+' kcal) günde ortalama '+fmt(m.normal)+' kcal hareket varsayıyordu. Artık varsayım yerine yazdığın hareket sayılıyor, yazdıkça hakkın artar.')):h('p',{class:'small muted'},'O gün hareket kaydı yok, sabit hedefin geçerli.'))
+        :h('p',{class:'small muted'},'Kapalı: hedefin her gün '+fmt(st.kcalTarget)+' kcal. İçinde aktivite düzeyine göre günde ortalama '+fmt(m.normal)+' kcal hareket payı zaten var.')]);
 }
 const tumAkt=Object.entries(AKTIVITE).flatMap(([g,l])=>l.map(a=>({id:a[0],name:a[1],met:a[2],step:!!a[3],g,n:norm(a[1]+' '+a[4]+' '+g)})));
 function actDialog(d){
@@ -1833,7 +1843,7 @@ function scrToday(){
       h('div',{class:'dashTop'},
         h('div',null,h('strong',{class:'num'},fmt(T.kcal)),h('span',{class:'sub'},'alınan')),
         ring(T.kcal,goal||0,176,15,over?'#ff9d8c':'marka','var(--dash2)',goal?fmt(T.kcal)+' / '+fmt(goal)+' kcal':fmt(T.kcal)+' kcal alındı',h('span',{class:'big'},goal?fmt(Math.abs(left)):fmt(T.kcal)),h('span',{class:'sub'},goal?(over?'kcal fazla':'kcal kaldı'):'kcal')),
-        h('div',null,h('strong',{class:'num'},goal?fmt(goal):'–'),h('span',{class:'sub'},'hedef'))),
+        h('div',null,h('strong',{class:'num'},goal?fmt(goal):'–'),h('span',{class:'sub'},goal&&goal!==st.kcalTarget?'hakkın':'hedef'))),
       h('div',{class:'macros'},mac('Protein',T.p,pg,'#c4a0ff'),mac('Karb.',T.c,st.carbTarget,'#8fe3ae'),mac('Yağ',T.f,st.fatTarget,'#f3bf6b'),(st.fiberTarget||T.lifVar>0)&&mac('Lif',T.lif,st.fiberTarget,'#86cfe3')),
       !goal&&h('p',{class:'sub'},'Kalori hedefi yok. Ayarlar bölümünden belirleyebilirsin.'),
       !pg&&h('p',{class:'sub'},'Protein hedefi için kilonu gir.'),
@@ -2261,7 +2271,7 @@ function ikizOgren(t=today()){
   if(!sonT)return {eksik:['kilo']};
   if(diffDays(sonT.date,t)>21)return {eski:diffDays(sonT.date,t)};
   /* Yarım girilmiş günler (harcamanın yarısından az) öğrenmeye katılmaz. */
-  const gun=lastDays(42,addDays(t,-1)).map(d=>{const x=dayTotals(d);return {d,k:x&&x.kcal>=rec.tdee*0.5?x.kcal:null,ex:moveOf(d).extra}});
+  const gun=lastDays(42,addDays(t,-1)).map(d=>{const x=dayTotals(d);return {d,k:x&&x.kcal>=rec.tdee*0.5?x.kcal:null,ex:spentAt(d)-recAt(d).tdee}});
   const ekstra=ort(gun.slice(-14).map(g=>g.ex)),formul=rec.tdee+ekstra,sdF=formul*0.12;
   let T=formul,sd=sdF,olc=null,w0=trendOf(all).pop().trend,sdW=0.6;
   const ws=all.filter(w=>diffDays(w.date,t)<=42),span=ws.length?diffDays(ws[0].date,ws[ws.length-1].date):0;
@@ -2274,10 +2284,12 @@ function ikizOgren(t=today()){
       if(o>rec.bmr*0.7&&o<rec.bmr*3.5){const a=1/sdF**2,b=1/se**2;T=(formul*a+o*b)/(a+b);sd=Math.sqrt(1/(a+b));olc=o}
     }
   }
-  const yak=gun.slice(-21).filter(g=>g.k!=null).map(g=>g.k),yeter=yak.length>=3;
-  /* Tanıma azken, yazılmayan yiyeceklerin payı da belirsizliğe katılır. */
-  const al=yeter?ort(yak):st.kcalTarget||T,sdAl=Math.hypot(yeter?Math.hypot(sapma(yak)/Math.sqrt(yak.length),100):200,300*(sd/sdF)**2);
-  return {ok:true,T,sd,formul,olc,w0,sdW,al,sdAl,yeter,bil:Math.min(95,Math.round((1-(sd/sdF)**2)*100)),
+  const yak=gun.slice(-21).filter(g=>g.k!=null).map(g=>g.k),yeter=yak.length>=(st.kcalTarget?7:3);
+  /* 7 tam günden az kayıtta alışkanlık bilinmez, kalori hedefine uyulacağı varsayılır ve ekranda öyle yazılır.
+     Tanıma azken, yazılmayan yiyeceklerin payı da belirsizliğe katılır. */
+  const al=yeter?ort(yak):st.kcalTarget?st.kcalTarget+(st.addBurn?ekstra:0):T,sdAl=yeter?Math.hypot(sapma(yak)/Math.sqrt(yak.length),100,300*(sd/sdF)**2):200;
+  const yol=yeter?['Böyle devam edersen','Böyle devam']:st.kcalTarget?['Kalori hedefine uyarsan','Hedefe uyarsan']:['Harcadığın kadar yersen','Aynı kalırsan'];
+  return {ok:true,yol,yakGun:yak.length,T,sd,formul,olc,w0,sdW,al,sdAl,yeter,bil:Math.min(95,Math.round((1-(sd/sdF)**2)*100)),
     ogunGun:gun.filter(g=>g.k!=null).length,tarti:ws.length,span,kgMin:18.5*(st.height/100)**2,taban:rec.floor,bmr:rec.bmr};
 }
 /* g gün sonraki kilo ve %80 aralığı. dk: günlük kalori değişikliği, da: günlük ek adım. ek: bir defalık fazladan kcal. */
@@ -2312,6 +2324,7 @@ function ikizAliskanlik(t=today()){
   return {gun:G.length,l:out.sort((a,b)=>b.z-a.z).slice(0,3)};
 }
 const aralik=r=>{const n=r.hi-r.lo<2?1:0,a=fmt(r.lo,n),b=fmt(r.hi,n);return a===b?a:a+'-'+b};
+const kgYaz=x=>fmt(x,1),r1=x=>Math.round(x*10)/10;
 const ayYaz=g=>g===0?'Bugün':g<14?g+' gün sonra':g<30?Math.round(g/7)+' hafta sonra':g%30===0?g/30+' ay sonra':g<60?Math.round(g/7)+' hafta sonra':fmt(Math.round(g/15)/2,1)+' ay sonra';
 /* İkizin bedeni. Kadın ve erkek için ayrı ölçüler: [x, y, VKİ başına genişleme]. Sağ yarı çizilir, sola aynalanır. */
 const BEDEN={
@@ -2376,13 +2389,13 @@ function ikizGrafik(m,o,sec){
     hg&&s('text',{x:l+4,y:Y(hed)-6,class:'goalT'},'Hedef '+fmt(hed,1)));
   const at=e=>{const q=svg.getBoundingClientRect();sec(Math.max(0,Math.min(IKIZ_GUN,Math.round(((e.clientX-q.left)/q.width*W-l)/(W-l-r)*(IKIZ_GUN+30)-30))))};
   svg.addEventListener('click',at);svg.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')at(e)});
-  return [svg,h('div',{class:'legend'},gec.length>1&&h('span',null,h('i',{class:'key line',css:{background:'var(--ink2)'}}),'Şimdiye kadar'),h('span',null,h('i',{class:'key line',css:{background:'var(--ikv)'}}),'Böyle devam'),C&&h('span',null,h('i',{class:'key line',css:{background:'var(--c)'}}),'Değişiklikle'),hg&&h('span',null,key('','dash'),'Hedef'))];
+  return [svg,h('div',{class:'legend'},gec.length>1&&h('span',null,h('i',{class:'key line',css:{background:'var(--ink2)'}}),'Şimdiye kadar'),h('span',null,h('i',{class:'key line',css:{background:'var(--ikv)'}}),m.yol[1]),C&&h('span',null,h('i',{class:'key line',css:{background:'var(--c)'}}),'Değişiklikle'),hg&&h('span',null,key('','dash'),'Hedef'))];
 }
 function ikizKart(){
   const m=ikizOgren();if(m.kucuk)return null;
   const r=m.ok&&ikizSar(m,90);
   return h('button',{type:'button',class:'ikizK',id:'ik-ac',onclick:()=>go('ikiz')},h('span',{class:'grow'},h('span',{class:'ust'},'Dijital İkizin'),
-    m.ok?[h('b',{class:'num'},aralik(r)+' kg'),h('span',{class:'alt'},'Böyle devam edersen 3 ay sonraki sen')]:[h('b',{class:'kucuk'},'Geleceğinle tanış'),h('span',{class:'alt'},m.eski?'Önce yeniden tartılman gerekiyor':'Birkaç bilgi eksik, dokun ve tamamla')]),
+    m.ok?[h('b',{class:'num'},'≈ '+fmt(r.kg)+' kg'),h('span',{class:'alt'},m.yol[0]+' 3 ay sonraki sen')]:[h('b',{class:'kucuk'},'Geleceğinle tanış'),h('span',{class:'alt'},m.eski?'Önce yeniden tartılman gerekiyor':'Birkaç bilgi eksik, dokun ve tamamla')]),
     m.ok&&ikizCiz(m,r.kg,'im',true),ico('sag'));
 }
 function scrIkiz(){
@@ -2390,7 +2403,7 @@ function scrIkiz(){
   if(m.kucuk)return [bas,h('div',{class:'card'},h('p',null,'Kilo tahmini 18 yaşından küçükler için kapalı. Büyüme çağında kilo değişimi bu hesapla öngörülemez.'))];
   if(!m.ok)return [bas,h('div',{class:'card'},m.eski?[h('p',null,'Son tartın '+m.eski+' gün önce. İkizin güncel kilonu bilmesi gerekiyor.'),btn('Tartı gir',()=>go('kilo'),'pri')]:[h('p',null,'İkizini oluşturmak için şunlar eksik: '+m.eksik.join(', ')+'.'),btn(m.eksik.length===1&&m.eksik[0]==='kilo'?'Kilo gir':'Bilgileri tamamla',()=>go(m.eksik.length===1&&m.eksik[0]==='kilo'?'kilo':'ayarlar'),'pri')])];
   const o=ui.ik||(ui.ik={gun:90,kcal:0,adim:0}),st=state.settings,enAz=-Math.max(0,Math.min(500,Math.floor((m.al-m.taban)/50)*50));o.kcal=Math.max(o.kcal,enAz);
-  const sah=h('div',{class:'ikizSah'}),tarih=h('p',{class:'ikizTar'}),kgY=h('p',{class:'big num'}),altY=h('p',{class:'ikizAlt'}),uy=h('p',{class:'sub',hidden:true}),graf=h('figure',{css:{display:'grid',gap:'6px'}}),son=h('div',{class:'note good',role:'status'}),tab=h('tbody');
+  const sah=h('div',{class:'ikizSah'}),tarih=h('p',{class:'ikizTar'}),kgY=h('p',{class:'big num'}),altY=h('p',{class:'ikizAlt'}),ara1=h('p',{class:'sub'}),hedY=h('p',{class:'sub'}),uy=h('p',{class:'sub',hidden:true}),graf=h('figure',{css:{display:'grid',gap:'6px'}}),son=h('div',{class:'note good',role:'status'}),tab=h('tbody');
   const kay=(id,ad,min,max,step,val,on,yaz)=>{const e=h('output',{for:id,class:'num'}),i=h('input',{type:'range',id,min:String(min),max:String(max),step:String(step),value:String(val),oninput:()=>{on(+i.value);e.textContent=yaz(+i.value);i.setAttribute('aria-valuetext',yaz(+i.value));ciz()}});e.textContent=yaz(val);i.setAttribute('aria-valuetext',yaz(val));return {i,k:h('div',{class:'kay'},h('div',{class:'row between'},h('label',{for:id},ad),e),i)}};
   const zaman=kay('ik-gun','Zamanda ilerle',0,IKIZ_GUN,5,o.gun,v=>{o.gun=v},g=>ayYaz(g));
   const kA=kay('ik-adim','Günlük ek adım',0,6000,500,o.adim,v=>{o.adim=v},v=>v?'+'+fmt(v):'0'),kK=kay('ik-kcal','Günlük kalori',enAz,300,50,o.kcal,v=>{o.kcal=v},v=>v?(v>0?'+':'−')+fmt(Math.abs(v))+' kcal':'aynı');
@@ -2402,13 +2415,19 @@ function scrIkiz(){
   const kis=[[0,'Bugün'],[30,'1 ay'],[90,'3 ay'],[180,'6 ay']].map(([g,y])=>[g,btn(y,()=>{zaman.i.value=String(g);zaman.i.dispatchEvent(new Event('input'))})]);
   const ciz=()=>{
     const r=ikizSar(m,o.gun,o.kcal,o.adim),B=o.kcal||o.adim;
-    cizBeden(r.kg);kgY.replaceChildren(o.gun?aralik(r):fmt(m.w0,1),h('span',null,' kg'));tarih.textContent=o.gun?fmtD(addDays(today(),o.gun),{day:'numeric',month:'long',year:'numeric'}):'Bugün';kis.forEach(([g,x])=>x.setAttribute('aria-pressed',String(g===o.gun)));
-    const dg=r.kg-m.w0;altY.textContent=!o.gun?'Şu anki halin':(B?'Bu değişikliklerle ':'Böyle devam edersen ')+(Math.abs(dg)<.5?'kilon neredeyse aynı kalır':'bugünkünden yaklaşık '+fmt(Math.abs(dg),Math.abs(dg)<3?1:0)+' kg '+(dg<0?'hafifsin':'ağırsın'));
+    cizBeden(r.kg);kgY.replaceChildren(o.gun?h('span',null,'≈ '):'',kgYaz(o.gun?r.kg:m.w0),h('span',null,' kg'));tarih.textContent=o.gun?fmtD(addDays(today(),o.gun),{day:'numeric',month:'long',year:'numeric'}):'Bugün';kis.forEach(([g,x])=>x.setAttribute('aria-pressed',String(g===o.gun)));
+    const dg=r1(r1(r.kg)-r1(m.w0)),hv=ikizVar(m,st.goalWeight,o.kcal,o.adim),gec=o.gun&&hv!=null&&hv<o.gun-3;
+    altY.replaceChildren(...(!o.gun?['Şu anki halin']:[(B?'Değişikliklerinle ':m.yol[0]+' ')+(Math.abs(dg)<.3?'kilon neredeyse aynı kalır':'bugünkü '+kgYaz(m.w0)+' kilodan '+kgYaz(Math.abs(dg))+' kg '+(dg<0?'hafifsin':'ağırsın'))]));
+    ara1.hidden=!o.gun;ara1.textContent='Yüzde 80 olasılıkla '+aralik(r)+' kg arası.'+(m.bil<40?' Seni yeni tanıdığı için aralık geniş, kayıt girdikçe daralır.':'');
+    hedY.hidden=!gec;if(gec)hedY.textContent=fmt(st.goalWeight,1)+' kg hedefine '+fmtD(addDays(today(),Math.round(hv)),{month:'long'})+' gibi varırsın. Sonrası, aynı düzeni hedeften sonra da sürdürürsen olacak olan.';
     uy.hidden=!r.alt;uy.textContent='Bu yol sağlıklı kilo aralığının altına iniyor. İkiz burada durur, kalorini artırmayı düşün.';
     graf.replaceChildren(...ikizGrafik(m,o,g=>{o.gun=Math.round(g/5)*5;zaman.i.value=String(o.gun);zaman.i.dispatchEvent(new Event('input'))}));
     tab.replaceChildren(...[30,90,180].map(g=>h('tr',null,h('th',{scope:'row'},ayYaz(g)),h('td',null,aralik(ikizSar(m,g))+' kg'),B?h('td',null,aralik(ikizSar(m,g,o.kcal,o.adim))+' kg'):h('td',null,'–'))));
-    const f=ikizSar(m,90,o.kcal,o.adim).kg-ikizSar(m,90).kg,a=ikizVar(m,st.goalWeight),b=ikizVar(m,st.goalWeight,o.kcal,o.adim);
-    son.className='note'+(B?' good':'');son.replaceChildren(...(B?[h('p',null,h('strong',null,'3 ayda yaklaşık '+fmt(Math.abs(f),1)+' kg '+(f<0?'daha hafif':'daha ağır')+' olursun, böyle devam etmeye göre.')),b!=null&&h('p',null,'Hedefine varış: yaklaşık '+fmtD(addDays(today(),Math.round(b)),{month:'long',year:'numeric'})+(a!=null&&Math.abs(a-b)>=7?' ('+(Math.abs(a-b)<60?fmt(Math.abs(a-b)/7)+' hafta':fmt(Math.abs(a-b)/30.4)+' ay')+' daha '+(b<a?'erken':'geç')+')':'')+'.')].filter(Boolean):[h('p',null,a!=null?'Böyle devam edersen '+fmt(st.goalWeight,1)+' kg hedefine yaklaşık '+fmtD(addDays(today(),Math.round(a)),{month:'long',year:'numeric'})+' gibi varırsın.':st.goalWeight?'Bu yol şu an hedef kilona varmıyor. Aşağıdaki kaydırıcılarla dene.':'Kaydırıcıları oynat, iki yolun farkını gör.')]));
+    const g=o.gun||90,A=r1(ikizSar(m,g).kg),C=r1(ikizSar(m,g,o.kcal,o.adim).kg),f=r1(C-A),a=ikizVar(m,st.goalWeight),b=ikizVar(m,st.goalWeight,o.kcal,o.adim),ay=x=>fmtD(addDays(today(),Math.round(x)),{month:'long',year:'numeric'});
+    son.className='note'+(B?' good':'');son.replaceChildren(...(B?[h('h3',null,ayYaz(g)),facts([['Bugün',kgYaz(m.w0)+' kg'],[m.yol[1],kgYaz(A)+' kg'],['Değişiklikle',kgYaz(C)+' kg'],['Değişikliğin farkı',f===0?'yok denecek kadar az':kgYaz(Math.abs(f))+' kg '+(f<0?'daha hafif':'daha ağır')]]),
+      b!=null&&h('p',null,fmt(st.goalWeight,1)+' kg hedefine yaklaşık '+ay(b)+(a!=null&&Math.abs(a-b)>=7?' ('+(Math.abs(a-b)<60?fmt(Math.abs(a-b)/7)+' hafta':fmt(Math.abs(a-b)/30.4)+' ay')+' daha '+(b<a?'erken':'geç')+')':'')+'.'),
+      o.adim>0&&st.addBurn&&h('p',{class:'small muted'},'Yaktığını yeme hakkına ekliyorsun. Ek adımın farkı, o kaloriyi yemezsen geçerli.')].filter(Boolean)
+      :[h('p',null,a!=null?m.yol[0]+' '+fmt(st.goalWeight,1)+' kg hedefine yaklaşık '+ay(a)+' gibi varırsın.':st.goalWeight?'Bu yol şu an hedef kilona varmıyor. Kaydırıcılarla dene.':'Kaydırıcıları oynat, iki yolun farkını gör.')]));
   };
   const yerS=h('div'),yer=it=>{
     const ek=it.reduce((a,i)=>a+i.kcal,0),ad=it.map(i=>i.qty!=null&&i.unit?fmt(i.qty,2)+' '+i.unit+' '+i.name:i.name).join(', '),a=ikizVar(m,st.goalWeight),b=ikizVar(m,st.goalWeight,0,0,ek),kay=a!=null&&b!=null?Math.abs(b-a):null;
@@ -2419,12 +2438,12 @@ function scrIkiz(){
   const al=ikizAliskanlik(),fark=m.T-m.formul;
   ciz();
   return [bas,
-    h('section',{class:'ikizP','aria-label':'İkizin'},sah,h('div',{class:'ikizYaz'},tarih,kgY,altY,uy),h('div',{class:'ikizKis',role:'group','aria-label':'Zaman'},kis.map(x=>x[1])),zaman.k,h('p',{class:'sub'},'Soluk siluet bugünkü halin. Fark görünsün diye beden değişimi büyütülür.')),
+    h('section',{class:'ikizP','aria-label':'İkizin'},sah,h('div',{class:'ikizYaz'},tarih,kgY,altY,ara1,hedY,uy),h('div',{class:'ikizKis',role:'group','aria-label':'Zaman'},kis.map(x=>x[1])),zaman.k,h('p',{class:'sub'},'Soluk siluet bugünkü halin. Fark görünsün diye beden değişimi büyütülür.')),
     h('section',{class:'card','aria-label':'Geleceğini değiştir'},h('h2',null,'Geleceğini değiştir'),h('p',{class:'muted'},'Küçük bir değişikliğin seni nereye götüreceğini gör.'),kA.k,kK.k,son,m.al<=m.taban&&h('p',{class:'small muted'},'Aldığın kalori alt sınıra yakın, daha azı gösterilmiyor.'),graf,h('p',{class:'small muted'},'Gölgeli alan %80 olasılık aralığı.'),
-      h('details',null,h('summary',null,'Tablo olarak göster'),h('table',null,h('thead',null,h('tr',null,['Zaman','Böyle devam','Değişiklikle'].map(x=>h('th',{scope:'col'},x)))),tab))),
+      h('details',null,h('summary',null,'Tablo olarak göster'),h('table',null,h('thead',null,h('tr',null,['Zaman',m.yol[1],'Değişiklikle'].map(x=>h('th',{scope:'col'},x)))),tab))),
     h('section',{class:'card','aria-label':'Yersem ne olur'},h('h2',null,'Yersem ne olur?'),h('p',{class:'muted'},'Yemeden önce ikizine sor.'),ara,res,btn('Fotoğrafla sor',()=>fotoDialog(yer),'soft'),yerS),
     h('section',{class:'card','aria-label':'İkizin seni ne kadar tanıyor'},h('div',{class:'row between'},h('h2',null,'Seni ne kadar tanıyor'),h('strong',{class:'num'},'%'+m.bil)),meter(m.bil,100,'var(--ikv)','Tanıma'),
-      facts([['Formülün tahmini',fmt(Math.round(m.formul/10)*10)+' kcal'],['İkizinin tahmini',fmt(Math.round(m.T/10)*10)+' ± '+fmt(Math.round(1.28*m.sd/10)*10)+' kcal'],['Son günlerde aldığın',m.yeter?fmt(Math.round(m.al/10)*10)+' kcal':'kayıt az']]),
+      facts([['Formülün tahmini',fmt(Math.round(m.formul/10)*10)+' kcal'],['İkizinin tahmini',fmt(Math.round(m.T/10)*10)+' ± '+fmt(Math.round(1.28*m.sd/10)*10)+' kcal'],['Son günlerde aldığın',m.yeter?fmt(Math.round(m.al/10)*10)+' kcal':m.yakGun+' / 7 gün kayıt']]),
       h('p',null,m.olc==null?'Şimdilik hazır formülü kullanıyor. Seni tanıması için en az 10 güne yayılan 4 tartı ve günlerin yarısından çoğunda tam öğün kaydı gerekiyor.':Math.abs(fark)<60?'Kayıtların formülü doğruluyor.':'Kayıtlarına göre günde formülden yaklaşık '+fmt(Math.round(Math.abs(fark)/10)*10)+' kcal '+(fark<0?'az':'fazla')+' yakıyorsun.'),
       h('p',{class:'small muted'},'Son 6 haftada '+m.ogunGun+' gün tam öğün kaydı, '+m.tarti+' tartı. Yazmayı unuttuğun yiyecekler harcamanı olduğundan düşük gösterir.')),
     h('section',{class:'card','aria-label':'Alışkanlıkların'},h('h2',null,'Sende fark ettikleri'),al.l.length?[h('ul',{class:'list'},al.l.map(x=>h('li',{css:{padding:'8px 0'}},h('p',null,h('strong',null,x.yaz[0])),h('p',null,x.yaz[1]),h('p',{class:'small muted'},x.na+' ve '+x.nb+' gün karşılaştırıldı.')))),h('p',{class:'small muted'},'Bunlar birlikte görülen şeyler, biri diğerinin nedeni olmayabilir.')]:h('p',{class:'muted'},al.gun<14?'En az 14 gün tam kayıt olunca burada görünecek. Şu an '+al.gun+' gün var.':'Şimdilik belirgin bir alışkanlık yok.')),
