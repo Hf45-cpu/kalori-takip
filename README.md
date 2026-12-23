@@ -1,6 +1,6 @@
 # Kalori Takip
 
-Kalori, protein, karbonhidrat, yağ, lif, kilo, vücut ölçüsü, adım, aktivite ve uyku takibi. 830 hazır yiyecek içerir. Hesap, sunucu, API anahtarı veya yapay zeka yok. Her şey elle girilir, internetsiz çalışır.
+Kalori, protein, karbonhidrat, yağ, lif, kilo, vücut ölçüsü, adım, aktivite ve uyku takibi. 830 hazır yiyecek içerir. Hesap, sunucu, API anahtarı yok. İnternetsiz çalışır.
 
 **Verilerin yalnızca bu cihazda saklanır.** Uygulama hiçbir yere veri göndermez, sayfadaki güvenlik kuralı (CSP) başka adreslere bağlanmayı da engeller.
 
@@ -124,6 +124,14 @@ Bu uygulama tıbbi tavsiye vermez. Kronik hastalığın veya ilaç kullanımın 
 - Uyku kalkılan güne yazılır. Uykuda yakılan kalori (BMR × saat / 24) bilgi içindir, harcamanın içinde olduğu için eklenmez.
 - Uyku hedefi 7 saattir ve değiştirilebilir, 18 yaş altında en az 8 saat alınır.
 - Adım telefondan otomatik alınamaz, web uygulamaları sağlık verisine erişemez.
+
+**Fotoğrafla bul**
+- Tanıma telefonun içinde yapılır (SigLIP 2 modeli, ONNX Runtime Web). Hesap, anahtar, ücret yoktur, fotoğraf cihazdan çıkmaz ve saklanmaz.
+- İlk kullanımda yaklaşık 80 MB indirilir. Kullanılmazsa hiçbir şey inmez.
+- 830 yiyeceğin fotoğrafla ayırt edilebilen 368'i tanınır. Kalori ve makrolar hep yiyecek listesinden gelir.
+- Gram tahmin edilmez, yiyeceğin hazır birimi önerilir. Kullanıcı seçmeden öğüne bir şey eklenmez.
+- Ölçüm: TurkishFoods-25 test fotoğraflarında (1.147 adet) ilk tahmin %87, ilk 5 tahmin %96 doğru. Kendi çektiğin fotoğraflarda daha düşük olabilir.
+- `tani/` klasöründeki dosyalar değişirse `sw.js` ve `index.html` içindeki `yemek-tanima-1` adı da değiştirilmelidir. Lisanslar `tani/LISANSLAR.txt` içindedir.
 
 **Yiyecek verisi**
 - Hazır liste 830 yiyecek içerir. İlk sürümdeki 107 yiyeceğin kalori ve makro değerleri aynen durur, bunlar elle yazılmış tipik değerlerdir.
