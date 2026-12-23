@@ -1,7 +1,7 @@
 /* Kalori Takip service worker.
    Strateji: önce ağ (güncel sürüm), 3 sn içinde yanıt yoksa veya internet yoksa önbellek.
    Kullanıcı verisine dokunmaz; veri localStorage'dadır. */
-const CACHE = 'kalori-takip-v4';
+const CACHE = 'kalori-takip-v5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

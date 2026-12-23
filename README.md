@@ -1,8 +1,8 @@
 # Kalori Takip
 
-Kalori, protein, karbonhidrat, yağ, lif, kilo, vücut ölçüsü, adım, aktivite ve uyku takibi. 830 hazır yiyecek içerir. Hesap, sunucu, API anahtarı veya yapay zeka yok. Her şey elle girilir, internetsiz çalışır.
+Kalori, protein, karbonhidrat, yağ, lif, kilo, vücut ölçüsü, adım, aktivite ve uyku takibi. 830 hazır yiyecek içerir. Hesap, sunucu, zorunlu API anahtarı veya yapay zeka yok. İnternetsiz çalışır.
 
-**Verilerin yalnızca bu cihazda saklanır.** Uygulama hiçbir yere veri göndermez, sayfadaki güvenlik kuralı (CSP) başka adreslere bağlanmayı da engeller.
+**Verilerin yalnızca bu cihazda saklanır.** Tek istisna, isteğe bağlı "Fotoğrafla bul" özelliğidir. Onu kurmazsan hiçbir yere veri gönderilmez, sayfadaki güvenlik kuralı (CSP) da başka adreslere bağlanmayı engeller.
 
 ## Dosyalar
 
@@ -124,6 +124,13 @@ Bu uygulama tıbbi tavsiye vermez. Kronik hastalığın veya ilaç kullanımın 
 - Uyku kalkılan güne yazılır. Uykuda yakılan kalori (BMR × saat / 24) bilgi içindir, harcamanın içinde olduğu için eklenmez.
 - Uyku hedefi 7 saattir ve değiştirilebilir, 18 yaş altında en az 8 saat alınır.
 - Adım telefondan otomatik alınamaz, web uygulamaları sağlık verisine erişemez.
+
+**Fotoğrafla bul (isteğe bağlı)**
+- Google Gemini kullanır. Herkes kendi ücretsiz anahtarını girer. Anahtar yalnızca cihazda durur, yedeğe ve bu depoya girmez. **Anahtarını koda yazma, depo herkese açıktır.**
+- Google'a 1024 piksele küçültülmüş fotoğraf (konum bilgisi silinmiş) ve hazır yiyecek adları gider. Kayıtlar, ölçüler ve kendi eklediğin yiyecekler gönderilmez.
+- Gemini yalnızca yemeği ve gramı söyler, kalori ve makrolar bu listeden alınır. Kullanıcı onaylamadan öğüne eklenmez.
+- Önce Flash modeli, sınırı dolarsa Flash-Lite denenir. Modeller anahtar kaydedilirken Google'ın listesinden seçilir.
+- Google'ın ücretsiz kullanım koşulları nedeniyle 18 yaş altında gösterilmez.
 
 **Yiyecek verisi**
 - Hazır liste 830 yiyecek içerir. İlk sürümdeki 107 yiyeceğin kalori ve makro değerleri aynen durur, bunlar elle yazılmış tipik değerlerdir.
