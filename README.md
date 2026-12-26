@@ -1,6 +1,6 @@
 # Kalori Takip
 
-Kalori, protein, karbonhidrat, yağ, lif, kilo, vücut ölçüsü, adım, aktivite ve uyku takibi. 830 hazır yiyecek içerir. Hesap, sunucu, API anahtarı yok. İnternetsiz çalışır.
+Kalori, protein, karbonhidrat, yağ, lif, kilo, vücut ölçüsü, adım, aktivite ve uyku takibi. 1269 hazır yiyecek ve içecek, 32 sağlıklı tarif içerir. Hesap, sunucu, API anahtarı yok. İnternetsiz çalışır.
 
 **Verilerin yalnızca bu cihazda saklanır.** Uygulama hiçbir yere veri göndermez, sayfadaki güvenlik kuralı (CSP) başka adreslere bağlanmayı da engeller.
 
@@ -139,13 +139,15 @@ Bu uygulama tıbbi tavsiye vermez. Kronik hastalığın veya ilaç kullanımın 
 **Fotoğrafla bul**
 - Tanıma telefonun içinde yapılır (SigLIP 2 modeli, ONNX Runtime Web). Hesap, anahtar, ücret yoktur, fotoğraf cihazdan çıkmaz ve saklanmaz.
 - İlk kullanımda yaklaşık 80 MB indirilir. Kullanılmazsa hiçbir şey inmez.
-- 830 yiyeceğin fotoğrafla ayırt edilebilen 368'i tanınır. Kalori ve makrolar hep yiyecek listesinden gelir.
+- 1269 yiyeceğin fotoğrafla ayırt edilebilen 368'i tanınır. Kalori ve makrolar hep yiyecek listesinden gelir.
 - Gram tahmin edilmez, yiyeceğin hazır birimi önerilir. Kullanıcı seçmeden öğüne bir şey eklenmez.
 - Ölçüm: TurkishFoods-25 test fotoğraflarında (1.147 adet) ilk tahmin %87, ilk 5 tahmin %96 doğru. Kendi çektiğin fotoğraflarda daha düşük olabilir.
 - `tani/` klasöründeki dosyalar değişirse `sw.js` ve `index.html` içindeki `yemek-tanima-1` adı da değiştirilmelidir. Lisanslar `tani/LISANSLAR.txt` içindedir.
 
 **Yiyecek verisi**
-- Hazır liste 830 yiyecek içerir. İlk sürümdeki 107 yiyeceğin kalori ve makro değerleri aynen durur, bunlar elle yazılmış tipik değerlerdir.
+- Hazır liste 1269 kalem içerir, 168'i içecektir. Aralık 2026'da eklenen 439 kalemin değerleri tipik değerlere göre tahmindir; kalori ile makroların birbirini tutup tutmadığı denetlendi.
+- Sağlıklı köşe tariflerinin kalori ve makroları malzemelerden hesaplanır. Etiket sınırları: proteini yüksek 25 g, lifi yüksek 8 g ve üstü. Öneriler kalan kaloriye, saate ve protein açığına göre seçilir.
+- İlk geniş liste 830 yiyecekti. İlk sürümdeki 107 yiyeceğin kalori ve makro değerleri aynen durur, bunlar elle yazılmış tipik değerlerdir.
 - Eklenen 723 yiyeceğin 299'u USDA SR28 veritabanından alındı, 291'i yazdığım tariflerin malzemelerinden hesaplandı, 133'ü tipik değerlere göre tahmin edildi. USDA'da birebir karşılığı olmayan bazı ürünlerde en yakın gıda kullanıldı (örneğin dut pekmezi için melas).
 - Ev ve lokanta yemekleri tarife ve yağ miktarına göre belirgin değişir. Paketli üründe etiketi kullan.
 - İçeceklerde 100 ml yaklaşık 100 g sayıldı.
