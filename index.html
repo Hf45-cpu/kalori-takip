@@ -1178,7 +1178,7 @@ const KCAL_PER_KG=7700;
 const ACT={hareketsiz:['Hareketsiz',1.2],hafif:['Hafif aktif (haftada 1-3 gün spor)',1.375],orta:['Orta aktif (haftada 3-5 gün spor)',1.55],cok:['Çok aktif',1.725]};
 const TYPES={kahvalti:'Kahvaltı',ogle:'Öğle',aksam:'Akşam',ara:'Ara öğün',diger:'Diğer'};
 const UNIT_NAMES=['adet','kaşık','kepçe','dilim','bardak','kase','porsiyon','avuç','paket'];
-const HEALTH='Bu uygulama tıbbi tavsiye vermez. Kronik hastalığın veya ilaç kullanımın varsa diyet değişikliğinden önce doktoruna danış.';
+const HEALTH='Bu uygulama tıbbi cihaz değildir; hastalık teşhis etmez, tedavi etmez, önlemez. Tıbbi tavsiye vermez. Kronik hastalığın veya ilaç kullanımın varsa diyet değişikliğinden önce doktoruna danış.';
 const PRIVACY='Verilerin yalnızca bu cihazda saklanır.';
 const APPROX='Değerler yaklaşıktır, paketli ürünlerde etiketi kullan.';
 const LIM={age:{min:10,max:110,int:true},height:{min:100,max:250},kg:{min:25,max:350},goalKgMonth:{min:0,max:10},kcalTarget:{min:500,max:10000,int:true},ppk:{min:1.6,max:2.2},waterL:{min:0.25,max:15},stepTarget:{min:100,max:100000,int:true},waist:{min:30,max:250},fat:{min:3,max:65},neck:{min:20,max:80},hip:{min:40,max:250},chest:{min:40,max:250},arm:{min:10,max:90},thigh:{min:20,max:130},min:{min:1,max:1440,int:true},burn:{min:1,max:10000,int:true},sleepH:{min:4,max:14},gram:{min:1,max:2000,int:true},steps:{min:0,max:200000,int:true},kcal:{min:0,max:20000},macro:{min:0,max:5000},qty:{min:0.01,max:5000}};
@@ -2597,7 +2597,7 @@ function scrSettings(){
       btn('JSON olarak indir',backupFile,'pri'),h('div',{class:'grid2'},btn('Panoya kopyala',backupCopy),btn('JSON\'dan içe aktar',importDialog)),
       h('div',{class:'grid2'},btn('Öğünleri CSV olarak indir',csvMeals),btn('Kiloları CSV olarak indir',csvWeights)),h('p',{class:'small muted num'},'Kullanılan alan: '+fmt(kb)+' KB')),
     h('section',{class:'card','aria-label':'Verileri sil'},h('h2',null,'Tüm verileri sil'),h('p',{class:'muted'},'Öğünler, kilolar, yiyecekler ve ayarlar bu cihazdan kalıcı olarak silinir.'),btn('Tüm verileri sil',wipeDialog,'danger')),
-    h('p',{class:'foot'},HEALTH)];
+    h('p',{class:'foot'},HEALTH),h('p',{class:'foot'},h('a',{href:'gizlilik/',id:'s-gizlilik'},'Gizlilik politikası'))];
 }
 /* Yağ: kilonun 0,8 g/kg'ı ile enerjinin %25'inden büyüğü. Karbonhidrat: kalan enerji. Lif: 1000 kcal başına 14 g. */
 function macroSuggest(kg){
